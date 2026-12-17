@@ -252,7 +252,7 @@ zero = false                  # Return non-zero exit code for incompatible licen
 
 ## Documentation
 
-A high-level overview of how the documentation is organized organized will help you know
+A high-level overview of how the documentation is organized will help you know
 where to look for certain things:
 
 <!--
