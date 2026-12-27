@@ -117,3 +117,16 @@ def test_warningsForIgnoredLicenseIgnored_lc(caplog: LogCaptureFixture) -> None:
 	zope = "ZOPE PUBLIC LICENSE"
 	license_matrix._licenseLookup(zope, {zope.lower()})
 	assert caplog.text == ""
+
+
+@pytest.mark.parametrize(
+	"license_string",
+	["AGPL-3.0-or-later", "AGPL-3.0-only", "AGPL-3.0", "AGPLv3", "AGPL"],
+)
+def test_agpl_is_not_read_as_gpl(license_string: str) -> None:
+	assert licenseType(license_string) == {L.AGPL_3_PLUS}
+
+
+def test_gpl_project_rejects_agpl_dependency() -> None:
+	(me,) = licenseType("GPL-3.0-or-later")
+	assert not license_matrix.depCompatWMyLice(me, licenseType("AGPL-3.0-or-later"))
