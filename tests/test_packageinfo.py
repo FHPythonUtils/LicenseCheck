@@ -5,7 +5,9 @@ from pathlib import Path
 import pytest
 from packaging.requirements import Requirement
 
+from licensecheck.license_matrix import licenseType
 from licensecheck.models.constants import UNKNOWN
+from licensecheck.models.license import L
 from licensecheck.models.packageinfo import PackageInfo
 from licensecheck.packageinforesolver import (
 	LocalPackageInfo,
@@ -140,6 +142,22 @@ def test_getModuleSize() -> None:
 )
 def test_normalize_license(lice: str, normalized: str) -> None:
 	assert normalize_license(lice) == normalized
+
+
+@pytest.mark.parametrize(
+	("classifier", "expected"),
+	[
+		("GNU General Public License v2 or later (GPLv2+)", {L.GPL_2_PLUS}),
+		("GNU General Public License v3 or later (GPLv3+)", {L.GPL_3_PLUS}),
+		("GNU Lesser General Public License v2 or later (LGPLv2+)", {L.LGPL_2_PLUS}),
+		("GNU Lesser General Public License v3 or later (LGPLv3+)", {L.LGPL_3_PLUS}),
+		("GNU Affero General Public License v3 or later (AGPLv3+)", {L.AGPL_3_PLUS}),
+	],
+)
+def test_normalize_license_or_later_classifier(classifier: str, expected: set[L]) -> None:
+	lice = from_classifiers([f"License :: OSI Approved :: {classifier}"])
+	assert lice is not None
+	assert licenseType(normalize_license(lice)) == expected
 
 
 def test_unpinned_requirement_does_not_crash(package_info_manager: PackageInfoManager) -> None:

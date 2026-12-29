@@ -118,8 +118,12 @@ class PackageInfoManager:
 def normalize_license(lice: str) -> str:
 	licensing = Licensing()
 	parsed = None
+	# Classifiers such as "GNU General Public License v2 or later (GPLv2+)" contain the word
+	# "or", which the expression parser would read as an OR operator and split the license in two
+	first_line = lice.splitlines()[0]
+	first_line = re.sub(r"\s+or\s+later\b", "-or-later", first_line, flags=re.IGNORECASE)
 	with contextlib.suppress(license_expression.ExpressionParseError):
-		parsed = licensing.parse(re.sub(r"[^a-zA-Z0-9_.:\- ]", "_", lice.splitlines()[0]))
+		parsed = licensing.parse(re.sub(r"[^a-zA-Z0-9_.:+\- ]", "_", first_line))
 	if parsed is None:
 		return lice
 
